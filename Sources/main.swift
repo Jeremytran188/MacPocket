@@ -1,4 +1,5 @@
 import AppKit
+import Sparkle
 
 final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private enum PanelChange: Equatable {
@@ -10,6 +11,9 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private let displays = DisplayControl()
     private let clipboard = ClipboardHistory()
+    private var updater: SPUStandardUpdaterController?
+    private lazy var checkUpdates = NSMenuItem(title: "Check for Updates…",
+                                               action: #selector(checkForUpdates), keyEquivalent: "")
     private lazy var statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let status = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let toggle = NSMenuItem(title: "", action: #selector(toggleBuiltIn), keyEquivalent: "")
@@ -57,6 +61,14 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let controls = NSMenuItem(title: "Show Controls", action: #selector(showControls), keyEquivalent: "")
         controls.target = self
         menu.addItem(controls)
+        if Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") != nil {
+            updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil,
+                                                   userDriverDelegate: nil)
+        } else {
+            checkUpdates.title = "View Releases on GitHub…"
+        }
+        checkUpdates.target = self
+        menu.addItem(checkUpdates)
         let quit = NSMenuItem(title: "Quit Turn Off Screen", action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
@@ -89,7 +101,16 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuWillOpen(_ menu: NSMenu) {
+        checkUpdates.isEnabled = updater?.updater.canCheckForUpdates ?? true
         render(try? displays.snapshot())
+    }
+
+    @objc private func checkForUpdates() {
+        if let updater {
+            updater.checkForUpdates(nil)
+        } else if let url = URL(string: "https://github.com/Jeremytran188/TurnOffScreenMac/releases") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

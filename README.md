@@ -2,6 +2,12 @@
 
 Turn Off Screen is a menu bar app for Apple silicon MacBooks running macOS 13 or later. It switches off the built-in display and leaves the external desktop available while the MacBook lid is open.
 
+## Updating the app
+
+Users of 1.0.2 and earlier need one manual upgrade. Quit the app and replace the existing copy in Applications with the app from the [latest release](https://github.com/Jeremytran188/TurnOffScreenMac/releases/latest) once 1.1.0 is published. Launch the new copy.
+
+Release builds offer **Check for Updates…** in the menu bar. On the second launch, Sparkle asks whether to check automatically. You can accept an update and relaunch from the update window. Relaunching clears clipboard history.
+
 ## Build on your MacBook
 
 Unzip the project on your Mac. If you need Apple's Command Line Tools, run `xcode-select --install` in Terminal and finish the installation. [Apple's installation instructions](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools)
@@ -13,6 +19,16 @@ In Terminal, from inside the project folder, run
 ```
 
 You can also open the app from Finder or copy it to Applications. The build applies an ad-hoc signature for local use.
+
+The first build downloads Sparkle and verifies the archive checksum. Local builds without the publisher's public key show **View Releases on GitHub…** instead of installing updates.
+
+## Publishing updates from a Mac
+
+1. For each release after 1.1.0, increase both CFBundleVersion (integer build number) and CFBundleShortVersionString in Info.plist.
+2. Run `/bin/bash build.sh --release` on the publishing Mac. The first run creates or reuses a Sparkle signing key in the login Keychain. Commit only the generated **SparklePublicKey.txt** with the source. Back up the private key securely and use the same key for future releases. See [Sparkle's signing instructions](https://sparkle-project.org/documentation/).
+3. Test the built app on a Mac. The script signs the update archive using Sparkle. The app itself is ad-hoc signed and may be blocked by Gatekeeper on other Macs. For public distribution, configure Developer ID signing and notarization before packaging.
+4. Create a GitHub release with the exact tag printed by the script (initially `v1.1.0`). Attach both the versioned ZIP and `appcast.xml` from the printed directory, keeping their filenames. Mark the release as latest. Every latest release must include both files.
+5. Check that **Check for Updates…** reports the current version. On the next release, test installation and relaunch from the previous build.
 
 ## Clipboard history
 
