@@ -11,7 +11,18 @@ MacPocket is a growing collection of everyday macOS utilities that share one pla
 
 MacPocket requires an **Apple silicon MacBook running macOS 13 or later**.
 
-Download and unzip the [latest release](https://github.com/Jeremytran188/MacPocket/releases/latest). The app still uses its original name, **Turn Off Screen.app**. Move it to Applications. If you're upgrading from 1.0.2 or earlier, quit the old copy before replacing it.
+There’s no prebuilt app available yet. You can build and open MacPocket on your Mac in three steps.
+
+1. [Download the source ZIP](https://github.com/Jeremytran188/MacPocket/archive/refs/heads/main.zip) and unzip it.
+2. If you don’t have [Apple’s Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools), run `xcode-select --install` in Terminal and wait for installation to finish.
+3. In Terminal, run these commands if you unzipped the project in Downloads. If you used another folder, adjust the path first.
+
+   ```bash
+   cd ~/Downloads/MacPocket-main
+   /bin/bash Launch.command
+   ```
+
+The script downloads Sparkle, builds the app, and opens it. To install it, quit the app and move **Turn Off Screen.app** from the `build` folder to Applications. The app still uses its original name.
 
 Open the app to see the controls. Closing the window leaves the app running in the menu bar. Choose **Show Controls** to reopen it. To start the app when you sign in, enable **Open at Login** and approve it in System Settings if prompted.
 
@@ -47,19 +58,13 @@ The app keeps the **25 most recent distinct text entries** in memory, newest fir
 
 ## Updates
 
-Choose **Check for Updates…** from the menu bar to check for a new version with Sparkle. Installing an update relaunches the app and clears clipboard history.
+To update a local build, quit the app, download a fresh copy of the source, and repeat the [setup steps](#get-started). Quitting clears clipboard history.
 
-Builds without the publisher's public key show **View Releases on GitHub…** instead. To update manually, quit the app and replace it with the latest release.
+Builds with the publisher’s public key offer **Check for Updates…** through Sparkle. Other builds show **View Releases on GitHub…**. That page will be empty until the first release is published.
 
-## Build from source
+## Build without launching
 
-On your Mac, install [Apple's Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install` if needed. From the project folder, run
-
-```bash
-/bin/bash Launch.command
-```
-
-The first build downloads Sparkle and verifies its checksum. The script builds, ad-hoc signs, verifies, and opens `build/Turn Off Screen.app`. To build without launching, run `/bin/bash build.sh`.
+Run `/bin/bash build.sh` from the project folder. The script verifies the Sparkle checksum, builds the app, applies an ad hoc signature, and verifies `build/Turn Off Screen.app`.
 
 ## Publishing updates from a Mac
 
