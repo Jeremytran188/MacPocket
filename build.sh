@@ -24,7 +24,8 @@ echo "Compiling Turn Off Screen..."
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
 xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O -target arm64-apple-macosx13.0 \
     -sdk "$sdk" \
-    -framework AppKit -framework CoreGraphics \
+    -framework AppKit -framework CoreGraphics -framework Carbon -framework ServiceManagement \
+    "$project_dir/Sources/ClipboardHistory.swift" \
     "$project_dir/Sources/DisplayControl.swift" "$project_dir/Sources/main.swift" \
     -o "$bundle/Contents/MacOS/TurnOffScreen"
 

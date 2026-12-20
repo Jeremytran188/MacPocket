@@ -9,6 +9,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private let displays = DisplayControl()
+    private let clipboard = ClipboardHistory()
     private lazy var statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let status = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let toggle = NSMenuItem(title: "", action: #selector(toggleBuiltIn), keyEquivalent: "")
@@ -51,6 +52,8 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(toggle)
         menu.addItem(automatic)
         menu.addItem(.separator())
+        clipboard.start(in: menu)
+        menu.addItem(.separator())
         let controls = NSMenuItem(title: "Show Controls", action: #selector(showControls), keyEquivalent: "")
         controls.target = self
         menu.addItem(controls)
@@ -90,6 +93,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        clipboard.stop()
         timer?.invalidate()
         pendingRefresh?.cancel()
         NotificationCenter.default.removeObserver(self)
@@ -139,13 +143,14 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func showControls() {
+        NSApp.activate(ignoringOtherApps: true)
         controlsWindow.makeKeyAndOrderFront(nil)
         controlsWindow.orderFrontRegardless()
     }
 
     private func makeControlsWindow() -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 380, height: 158),
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 300),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -160,7 +165,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         buttons.orientation = .horizontal
         buttons.spacing = 8
 
-        let content = NSStackView(views: [statusLabel, buttons, automaticCheckbox])
+        let content = NSStackView(views: [statusLabel, buttons, automaticCheckbox, clipboard.controls])
         content.orientation = .vertical
         content.alignment = .leading
         content.spacing = 12

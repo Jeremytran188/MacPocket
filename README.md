@@ -14,6 +14,16 @@ In Terminal, from inside the project folder, run
 
 You can also open the app from Finder or copy it to Applications. The build applies an ad-hoc signature for local use.
 
+## Clipboard history
+
+1. Enable **Keep clipboard history** in **Show Controls**. Enable **Open at Login** to start collecting text each time you sign in. Approve the login item in System Settings if prompted.
+2. Copy some text. Press **Control + Option + V** anywhere or choose **Clipboard History** from the menu bar. To change the shortcut, click the shortcut button in controls and press your preferred combination. Choose a combination you don't already use in other apps.
+3. Click an entry or use the arrow keys and Return. This puts the plain text back on the clipboard. Press **Command + V** to paste. Escape dismisses the menu.
+
+History starts when the app is running and tracking is enabled. It keeps up to 25 distinct plain-text entries in memory, newest first. Copies made before launch, images, formatting, and text over 1 MB are excluded. Rapid copies between checks may be missed. The app skips common concealed and transient clipboard markers, but unmarked passwords or other sensitive text can appear.
+
+**Clear History**, disabling history, or quitting removes the list. The current system clipboard stays intact.
+
 ## Use the app
 
 1. Connect your monitor. In **System Settings → Displays**, use an extended desktop.
