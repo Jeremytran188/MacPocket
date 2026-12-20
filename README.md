@@ -1,14 +1,21 @@
-# Turn Off Screen
+# MacPocket
 
-Turn Off Screen is a menu bar app for **Apple silicon MacBooks running macOS 13 or later**. It lets you switch off the built-in display while keeping the lid open and working on an external monitor. It also includes optional clipboard history for plain text.
+MacPocket is a growing collection of everyday macOS utilities that share one place in your menu bar.
+
+## Available tools
+
+- **[Display controls](#display-controls)** let you work on an external monitor with your MacBook open and its built-in display off.
+- **[Clipboard history](#clipboard-history)** lets you find and reuse recently copied text with a keyboard shortcut.
 
 ## Get started
 
-Download the app ZIP from the [latest release](https://github.com/Jeremytran188/TurnOffScreenMac/releases/latest), unzip it, and move **Turn Off Screen.app** to Applications. If you're upgrading from 1.0.2 or earlier, quit the old copy before replacing it.
+MacPocket requires an **Apple silicon MacBook running macOS 13 or later**.
+
+Download and unzip the [latest release](https://github.com/Jeremytran188/MacPocket/releases/latest). The app still uses its original name, **Turn Off Screen.app**. Move it to Applications. If you're upgrading from 1.0.2 or earlier, quit the old copy before replacing it.
 
 Open the app to see the controls. Closing the window leaves the app running in the menu bar. Choose **Show Controls** to reopen it. To start the app when you sign in, enable **Open at Login** and approve it in System Settings if prompted.
 
-## Use an external monitor
+## Display controls
 
 1. Connect your monitor. In **System Settings → Displays**, set it to extend the desktop. Both the built-in display and at least one external display must be active and outside any mirror group.
 2. Choose **Turn Off Built-in Display** in the controls or the menu bar.
