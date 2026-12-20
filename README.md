@@ -1,26 +1,58 @@
 # Turn Off Screen
 
-Turn Off Screen is a menu bar app for Apple silicon MacBooks running macOS 13 or later. It switches off the built-in display and leaves the external desktop available while the MacBook lid is open.
+Turn Off Screen is a menu bar app for **Apple silicon MacBooks running macOS 13 or later**. It lets you switch off the built-in display while keeping the lid open and working on an external monitor. It also includes optional clipboard history for plain text.
 
-## Updating the app
+## Get started
 
-Users of 1.0.2 and earlier need one manual upgrade. Quit the app and replace the existing copy in Applications with the app from the [latest release](https://github.com/Jeremytran188/TurnOffScreenMac/releases/latest) once 1.1.0 is published. Launch the new copy.
+Download the app ZIP from the [latest release](https://github.com/Jeremytran188/TurnOffScreenMac/releases/latest), unzip it, and move **Turn Off Screen.app** to Applications. If you're upgrading from 1.0.2 or earlier, quit the old copy before replacing it.
 
-Release builds offer **Check for Updates…** in the menu bar. On the second launch, Sparkle asks whether to check automatically. You can accept an update and relaunch from the update window. Relaunching clears clipboard history.
+Open the app to see the controls. Closing the window leaves the app running in the menu bar. Choose **Show Controls** to reopen it. To start the app when you sign in, enable **Open at Login** and approve it in System Settings if prompted.
 
-## Build on your MacBook
+## Use an external monitor
 
-Unzip the project on your Mac. If you need Apple's Command Line Tools, run `xcode-select --install` in Terminal and finish the installation. [Apple's installation instructions](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools)
+1. Connect your monitor. In **System Settings → Displays**, set it to extend the desktop. Both the built-in display and at least one external display must be active and outside any mirror group.
+2. Choose **Turn Off Built-in Display** in the controls or the menu bar.
+3. Choose **Turn On Built-in Display** to restore it. The app also tries to restore the panel when the last extended display disconnects or you quit.
 
-In Terminal, from inside the project folder, run
+**Turn Off Automatically** is off by default. Enable it to switch off the built-in display whenever an extended display is available, including at launch. If you turn the panel back on manually, it stays on for the rest of that connection. Disconnect all extended displays and reconnect one to trigger automatic switching again. Disabling automatic mode also restores a panel the app switched off.
+
+### If the screen stays dark
+
+Reconnect the external monitor and choose **Turn On Built-in Display** or **Quit Turn Off Screen**. If necessary, close and reopen the lid or restart your Mac.
+
+Display switching relies on the private macOS [SkyLight API](https://github.com/calvincchan/displaytoggle), so support can vary by macOS version. Test manual switching and unplugging the monitor before enabling automatic mode.
+
+## Clipboard history
+
+1. In **Show Controls**, enable **Keep clipboard history**. It's off by default.
+2. Copy some text, then press **Control + Option + V** anywhere or choose **Clipboard History** from the menu bar.
+3. Click an entry or use the arrow keys and Return to put the full text back on the clipboard. Press **Command + V** to paste it. Escape dismisses the menu.
+
+To change the shortcut, click the button next to **Shortcut** and press a letter or digit with Control, Option, or Command. You can combine modifiers and add Shift. Press Escape to cancel. If the shortcut is unavailable, choose another combination.
+
+### What gets saved
+
+The app keeps the **25 most recent distinct text entries** in memory, newest first. Copying or selecting an entry moves it to the top. **Clear History**, disabling history, or quitting the app clears the list and leaves the system clipboard intact.
+
+- Tracking starts when history is enabled and the app is running. The app checks every 0.4 seconds, so rapid copies can be missed.
+- Only plain text is kept. The app skips whitespace-only entries and text larger than 1,000,000 UTF-8 bytes.
+- The app skips common clipboard markers for concealed, transient, and automatically generated content. **Unmarked passwords and other sensitive text can still appear in history.**
+
+## Updates
+
+Choose **Check for Updates…** from the menu bar to check for a new version with Sparkle. Installing an update relaunches the app and clears clipboard history.
+
+Builds without the publisher's public key show **View Releases on GitHub…** instead. To update manually, quit the app and replace it with the latest release.
+
+## Build from source
+
+On your Mac, install [Apple's Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install` if needed. From the project folder, run
 
 ```bash
 /bin/bash Launch.command
 ```
 
-You can also open the app from Finder or copy it to Applications. The build applies an ad-hoc signature for local use.
-
-The first build downloads Sparkle and verifies the archive checksum. Local builds without the publisher's public key show **View Releases on GitHub…** instead of installing updates.
+The first build downloads Sparkle and verifies its checksum. The script builds, ad-hoc signs, verifies, and opens `build/Turn Off Screen.app`. To build without launching, run `/bin/bash build.sh`.
 
 ## Publishing updates from a Mac
 
@@ -29,25 +61,3 @@ The first build downloads Sparkle and verifies the archive checksum. Local build
 3. Test the built app on a Mac. The script signs the update archive using Sparkle. The app itself is ad-hoc signed and may be blocked by Gatekeeper on other Macs. For public distribution, configure Developer ID signing and notarization before packaging.
 4. Create a GitHub release with the exact tag printed by the script (initially `v1.1.0`). Attach both the versioned ZIP and `appcast.xml` from the printed directory, keeping their filenames. Mark the release as latest. Every latest release must include both files.
 5. Check that **Check for Updates…** reports the current version. On the next release, test installation and relaunch from the previous build.
-
-## Clipboard history
-
-1. Enable **Keep clipboard history** in **Show Controls**. Enable **Open at Login** to start collecting text each time you sign in. Approve the login item in System Settings if prompted.
-2. Copy some text. Press **Control + Option + V** anywhere or choose **Clipboard History** from the menu bar. To change the shortcut, click the shortcut button in controls and press your preferred combination. Choose a combination you don't already use in other apps.
-3. Click an entry or use the arrow keys and Return. This puts the plain text back on the clipboard. Press **Command + V** to paste. Escape dismisses the menu.
-
-History starts when the app is running and tracking is enabled. It keeps up to 25 distinct plain-text entries in memory, newest first. Copies made before launch, images, formatting, and text over 1 MB are excluded. Rapid copies between checks may be missed. The app skips common concealed and transient clipboard markers, but unmarked passwords or other sensitive text can appear.
-
-**Clear History**, disabling history, or quitting removes the list. The current system clipboard stays intact.
-
-## Use the app
-
-1. Connect your monitor. In **System Settings → Displays**, use an extended desktop.
-2. Select **Turn Off Built-in Display** in the control window or from the laptop icon in the menu bar.
-3. Select **Turn On Built-in Display** to restore the panel manually. The app also requests restoration when the last extended monitor disconnects or when you quit.
-
-If you close the control window, choose **Show Controls** from the menu bar icon or open the app again from Finder.
-
-**Turn Off Automatically** is off initially. Enable it to switch off the built-in panel when an extended monitor is available. If you manually turn the built-in panel back on, the app waits for the next external monitor connection before switching it off again.
-
-The display switch uses macOS's private SkyLight API, so behavior can vary by macOS version. Try the manual off/on and unplug steps on your Mac before enabling automatic mode. If the panel stays dark, reconnect the external monitor and select **Turn On Built-in Display**, or quit the app. Closing and reopening the lid or restarting macOS can also recover the screen. [SkyLight display switching on Apple silicon](https://github.com/calvincchan/displaytoggle)
