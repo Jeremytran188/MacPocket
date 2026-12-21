@@ -69,7 +69,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         checkUpdates.target = self
         menu.addItem(checkUpdates)
-        let quit = NSMenuItem(title: "Quit Turn Off Screen", action: #selector(quitApp), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "Quit MacPocket", action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
         statusItem.menu = menu
@@ -108,7 +108,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func checkForUpdates() {
         if let updater {
             updater.checkForUpdates(nil)
-        } else if let url = URL(string: "https://github.com/Jeremytran188/TurnOffScreenMac/releases") {
+        } else if let url = URL(string: "https://github.com/Jeremytran188/MacPocket/releases") {
             NSWorkspace.shared.open(url)
         }
     }
@@ -176,7 +176,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "Turn Off Screen"
+        window.title = "MacPocket"
         window.isReleasedWhenClosed = false
 
         let buttons = NSStackView(views: [
@@ -313,16 +313,16 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let symbol = panelChange == .off ? "display" : "macbook"
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Turn Off Screen")
+            button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "MacPocket")
             button.title = button.image == nil ? "◧" : ""
-            button.setAccessibilityLabel("Turn Off Screen")
+            button.setAccessibilityLabel("MacPocket")
             button.toolTip = status.title
         }
     }
 }
 
 @main
-enum TurnOffScreenApp {
+enum MacPocketApp {
     @MainActor
     static func main() {
         let app = NSApplication.shared

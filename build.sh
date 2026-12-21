@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "Checking macOS build tools for Turn Off Screen..."
+echo "Checking macOS build tools for MacPocket..."
 
 if [[ "$(uname -s)" != Darwin ]]; then
     echo "Run this build script on a Mac." >&2
@@ -15,7 +15,7 @@ fi
 
 project_dir="$(cd "$(dirname "$0")" && pwd)"
 build_dir="$project_dir/build"
-bundle="$build_dir/Turn Off Screen.app"
+bundle="$build_dir/MacPocket.app"
 
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Frameworks"
 version=2.11.0
@@ -54,7 +54,7 @@ if [[ -f "$key_file" ]]; then
     plutil -insert SUPublicEDKey -string "$public_key" "$bundle/Contents/Info.plist"
 fi
 
-echo "Compiling Turn Off Screen..."
+echo "Compiling MacPocket..."
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
 xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O -target arm64-apple-macosx13.0 \
     -sdk "$sdk" \
@@ -63,7 +63,7 @@ xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O -target arm64-ap
     -framework AppKit -framework CoreGraphics -framework Carbon -framework ServiceManagement \
     "$project_dir/Sources/ClipboardHistory.swift" \
     "$project_dir/Sources/DisplayControl.swift" "$project_dir/Sources/main.swift" \
-    -o "$bundle/Contents/MacOS/TurnOffScreen"
+    -o "$bundle/Contents/MacOS/MacPocket"
 
 echo "Signing and verifying the app..."
 codesign --force --sign - "$bundle"
@@ -74,10 +74,10 @@ echo "Built $bundle"
 if [[ "${1:-}" == --release ]]; then
     app_version="$(plutil -extract CFBundleShortVersionString raw "$project_dir/Info.plist")"
     release="$(mktemp -d "$build_dir/release.XXXXXX")"
-    zip="$release/TurnOffScreen-$app_version.zip"
+    zip="$release/MacPocket-$app_version.zip"
     ditto -c -k --keepParent "$bundle" "$zip"
     "$sparkle/bin/generate_appcast" --download-url-prefix \
-        "https://github.com/Jeremytran188/TurnOffScreenMac/releases/download/v$app_version/" "$release"
+        "https://github.com/Jeremytran188/MacPocket/releases/download/v$app_version/" "$release"
     grep -q 'sparkle:edSignature=' "$release/appcast.xml"
     echo "Attach $zip and $release/appcast.xml to GitHub release v$app_version."
 fi

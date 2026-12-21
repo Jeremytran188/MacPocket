@@ -22,7 +22,7 @@ There’s no prebuilt app available yet. You can build and open MacPocket on you
    /bin/bash Launch.command
    ```
 
-The script downloads Sparkle, builds the app, and opens it. To install it, quit the app and move **Turn Off Screen.app** from the `build` folder to Applications. The app still uses its original name.
+The script downloads Sparkle, builds the app, and opens it. To install it, quit the app and move **MacPocket.app** from the `build` folder to Applications.
 
 Open the app to see the controls. Closing the window leaves the app running in the menu bar. Choose **Show Controls** to reopen it. To start the app when you sign in, enable **Open at Login** and approve it in System Settings if prompted.
 
@@ -36,7 +36,7 @@ Open the app to see the controls. Closing the window leaves the app running in t
 
 ### If the screen stays dark
 
-Reconnect the external monitor and choose **Turn On Built-in Display** or **Quit Turn Off Screen**. If necessary, close and reopen the lid or restart your Mac.
+Reconnect the external monitor and choose **Turn On Built-in Display** or **Quit MacPocket**. If necessary, close and reopen the lid or restart your Mac.
 
 Display switching relies on the private macOS [SkyLight API](https://github.com/calvincchan/displaytoggle), so support can vary by macOS version. Test manual switching and unplugging the monitor before enabling automatic mode.
 
@@ -64,7 +64,7 @@ Builds with the publisher’s public key offer **Check for Updates…** through 
 
 ## Build without launching
 
-Run `/bin/bash build.sh` from the project folder. The script verifies the Sparkle checksum, builds the app, applies an ad hoc signature, and verifies `build/Turn Off Screen.app`.
+Run `/bin/bash build.sh` from the project folder. The script verifies the Sparkle checksum, builds the app, applies an ad hoc signature, and verifies `build/MacPocket.app`.
 
 ## Publishing updates from a Mac
 
