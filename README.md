@@ -11,18 +11,17 @@ MacPocket is a growing collection of everyday macOS utilities that share one pla
 
 MacPocket requires an **Apple silicon MacBook running macOS 13 or later**.
 
-There’s no prebuilt app available yet. You can build and open MacPocket on your Mac in three steps.
+**[Download MacPocket from GitHub Releases](https://github.com/Jeremytran188/MacPocket/releases/latest)**
 
-1. [Download the source ZIP](https://github.com/Jeremytran188/MacPocket/archive/refs/heads/main.zip) and unzip it.
-2. If you don’t have [Apple’s Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools), run `xcode-select --install` in Terminal and wait for installation to finish.
-3. In Terminal, run these commands if you unzipped the project in Downloads. If you used another folder, adjust the path first.
+1. Under **Assets**, download **MacPocket.dmg** and double-click it.
+2. Drag **MacPocket** onto the **Applications** folder in the window, then eject the disk image.
+3. Open **MacPocket** from Applications.
 
-   ```bash
-   cd ~/Downloads/MacPocket-main
-   /bin/bash Launch.command
-   ```
+If the release only has a **MacPocket-<version>.zip**, double-click it and drag the extracted app into Applications. Skip the source code downloads.
 
-The script downloads Sparkle, builds the app, and opens it. To install it, quit the app and move **MacPocket.app** from the `build` folder to Applications.
+### First launch
+
+MacPocket is ad hoc signed and hasn't been notarized by Apple. If macOS says it can't verify the developer, first confirm you downloaded the app from the official release above and trust it. Then go to **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway** for MacPocket and confirm. If macOS reports malware or a damaged app, stop and [review Apple's guidance](https://support.apple.com/en-us/102445).
 
 Open the app to see the controls. Closing the window leaves the app running in the menu bar. Choose **Show Controls** to reopen it. To start the app when you sign in, enable **Open at Login** and approve it in System Settings if prompted.
 
@@ -66,9 +65,22 @@ The app keeps **up to 25 distinct text and image entries** in memory, newest fir
 
 **Save any clipboard items you want to keep before updating.** Quitting or relaunching MacPocket clears clipboard history.
 
-If the menu shows **View Releases on GitHub…** instead, open [GitHub Releases](https://github.com/Jeremytran188/MacPocket/releases) and download the latest `MacPocket-<version>.zip` under **Assets**. Quit MacPocket, unzip the download, and replace `MacPocket.app` in Applications. Open the new copy to use **Check for Updates…** for future releases.
+If the menu shows **View Releases on GitHub…**, quit MacPocket and [install the latest release](#get-started), replacing the copy in Applications.
 
-## Build without launching
+## Build from source
+
+1. [Download the source ZIP](https://github.com/Jeremytran188/MacPocket/archive/refs/heads/main.zip) and unzip it.
+2. If you don’t have [Apple’s Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools), run `xcode-select --install` in Terminal and wait for installation to finish.
+3. In Terminal, run these commands if you unzipped the project in Downloads. If you used another folder, adjust the path first.
+
+   ```bash
+   cd ~/Downloads/MacPocket-main
+   /bin/bash Launch.command
+   ```
+
+The script downloads Sparkle, builds the app, and opens it. To install it, quit the app and move **MacPocket.app** from the `build` folder to Applications.
+
+### Build without launching
 
 Run `/bin/bash build.sh` from the project folder. The script verifies the Sparkle checksum, builds the app, applies an ad hoc signature, and verifies `build/MacPocket.app`.
 
@@ -92,19 +104,19 @@ Get-Content -Raw "$HOME/.macpocket-sparkle-key" | Set-Clipboard
 3. Publish the workflow and public key.
 
 ~~~powershell
-git add .github/workflows/release.yml scripts/sparkle-key.mjs SparklePublicKey.txt README.md
+git add build.sh scripts/package-dmg.sh .github/workflows/release.yml scripts/sparkle-key.mjs SparklePublicKey.txt README.md
 git commit -m "Automate signed MacPocket releases"
 git push origin main
 ~~~
 
-4. For the existing **v1.2.0** tag, open [Release MacPocket](https://github.com/Jeremytran188/MacPocket/actions/workflows/release.yml), choose **Run workflow**, leave the branch at **main**, enter **v1.2.0** and run it once. The workflow builds the tagged source with the public key from main. Only release trusted tags. Each release becomes latest.
-5. Download **MacPocket-1.2.0.zip** from [Releases](https://github.com/Jeremytran188/MacPocket/releases), extract it, and install in Applications. Users with older builds lacking the key must do this once. Select **Check for Updates...** on a Mac. Verify installation and relaunch when the next version ships.
+4. To publish an existing tag that has no release, open [Release MacPocket](https://github.com/Jeremytran188/MacPocket/actions/workflows/release.yml), choose **Run workflow** on **main** and enter the tag. Only release trusted tags. Each release becomes latest.
+5. [Install the DMG](#get-started) on a Mac. Users with older builds lacking the key must do this once. Select **Check for Updates...** on a Mac. Verify installation and relaunch when the next version ships.
 
 For subsequent releases, commit and push your changes first. Tag the intended commit and push the new tag:
 
 ~~~powershell
-git tag v1.2.1
-git push origin v1.2.1
+git tag v1.2.2
+git push origin v1.2.2
 ~~~
 
 Use increasing vMAJOR.MINOR.PATCH tags with major 1 to 9999 and minor and patch 0 to 99. CI sets the packaged version and computes the build as major times 10000 + minor times 100 + patch (10200 for v1.2.0). The source Info.plist stays unchanged. Keep build numbers increasing if switching to manual releases. Sparkle signs the update archive. The app remains ad-hoc signed and Gatekeeper may block it on other Macs.
@@ -113,6 +125,6 @@ Use increasing vMAJOR.MINOR.PATCH tags with major 1 to 9999 and minor and patch 
 
 1. For each release after 1.1.0, increase both CFBundleVersion (integer build number) and CFBundleShortVersionString in Info.plist.
 2. Run `/bin/bash build.sh --release` on the publishing Mac. The first run creates or reuses a Sparkle signing key in the login Keychain. Commit only the generated **SparklePublicKey.txt** with the source. Back up the private key securely and use the same key for future releases. See [Sparkle's signing instructions](https://sparkle-project.org/documentation/).
-3. Test the built app on a Mac. The script signs the update archive using Sparkle. The app itself is ad-hoc signed and may be blocked by Gatekeeper on other Macs. For public distribution, configure Developer ID signing and notarization before packaging.
-4. Create a GitHub release with the exact tag printed by the script (initially `v1.1.0`). Attach both the versioned ZIP and `appcast.xml` from the printed directory, keeping their filenames. Mark the release as latest. Every latest release must include both files.
+3. Test the built app on a Mac. The script signs the update archive using Sparkle. The app itself is ad-hoc signed and may be blocked by Gatekeeper on other Macs. Test the downloaded DMG and first launch on another Mac.
+4. Create a GitHub release with the exact tag printed by the script (initially `v1.1.0`). Attach `MacPocket.dmg`, the versioned ZIP and `appcast.xml` from the printed directory, keeping their filenames. Mark the release as latest. Every latest release must include all three files.
 5. Check that **Check for Updates…** reports the current version. On the next release, test installation and relaunch from the previous build.

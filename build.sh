@@ -79,5 +79,6 @@ if [[ "${1:-}" == --release ]]; then
     "$sparkle/bin/generate_appcast" --download-url-prefix \
         "https://github.com/Jeremytran188/MacPocket/releases/download/v$app_version/" "$release"
     grep -q 'sparkle:edSignature=' "$release/appcast.xml"
-    echo "Attach $zip and $release/appcast.xml to GitHub release v$app_version."
+    /bin/bash "$project_dir/scripts/package-dmg.sh" "$bundle" "$release/MacPocket.dmg"
+    echo "Attach $release/MacPocket.dmg, $zip and $release/appcast.xml to GitHub release v$app_version."
 fi
