@@ -231,6 +231,9 @@ final class ClipboardHistory: NSObject {
                 let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 let preview = trimmed.prefix(100).split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
                 item.title = String(preview.prefix(60)) + (preview.count > 60 || !trimmed.dropFirst(100).isEmpty ? "…" : "")
+                if item.title != text {
+                    item.toolTip = text
+                }
             case .image(_, _, let preview):
                 item.title = "Image"
                 item.image = preview

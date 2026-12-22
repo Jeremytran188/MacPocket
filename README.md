@@ -44,6 +44,7 @@ Display switching relies on the private macOS [SkyLight API](https://github.com/
 1. In **Show Controls**, enable **Keep clipboard history**. It's off by default.
 2. Copy text or an image. For a screenshot, press **Command + Shift + Control + 3** for the full screen or **Command + Shift + Control + 4** and drag to select an area.
 3. Press **Control + Option + V** anywhere or choose **Clipboard History** from the menu bar.
+   Hover over a shortened text entry to see the original text in a tooltip.
 4. Select a text entry or image thumbnail with a click or the arrow keys and Return. This puts the full text or original image back on the clipboard. Press **Command + V** to paste it. Escape dismisses the menu.
 
 To change the shortcut, click the button next to **Shortcut** and press a letter or digit with Control, Option, or Command. You can combine modifiers and add Shift. Press Escape to cancel. If the shortcut is unavailable, choose another combination.
