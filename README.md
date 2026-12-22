@@ -60,9 +60,13 @@ The app keeps **up to 25 distinct text and image entries** in memory, newest fir
 
 ## Updates
 
-To update a local build, quit the app, download a fresh copy of the source, and repeat the [setup steps](#get-started). Quitting clears clipboard history.
+1. Click the MacPocket icon in the macOS menu bar.
+2. Choose **Check for Updates…**.
+3. If an update is available, click **Install Update** and follow the prompts to relaunch MacPocket.
 
-Builds with the publisher’s public key offer **Check for Updates…** through Sparkle. Other builds show **View Releases on GitHub…**. That page will be empty until the first release is published.
+**Save any clipboard items you want to keep before updating.** Quitting or relaunching MacPocket clears clipboard history.
+
+If the menu shows **View Releases on GitHub…** instead, open [GitHub Releases](https://github.com/Jeremytran188/MacPocket/releases) and download the latest `MacPocket-<version>.zip` under **Assets**. Quit MacPocket, unzip the download, and replace `MacPocket.app` in Applications. Open the new copy to use **Check for Updates…** for future releases.
 
 ## Build without launching
 
