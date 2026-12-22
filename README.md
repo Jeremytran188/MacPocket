@@ -68,6 +68,43 @@ Builds with the publisher’s public key offer **Check for Updates…** through 
 
 Run `/bin/bash build.sh` from the project folder. The script verifies the Sparkle checksum, builds the app, applies an ad hoc signature, and verifies `build/MacPocket.app`.
 
+## Publishing from Windows with GitHub Actions
+
+Run these commands in PowerShell from the repository root on main. Use Node.js 22 or later. For a new signing identity, run once:
+
+~~~powershell
+node scripts/sparkle-key.mjs
+~~~
+
+Back up the private file in your user profile securely. Anyone with it can sign updates. Never commit or share it. If you already have a signing key, reuse it and its matching public key. The workflow accepts a Base64-encoded 32-byte Ed25519 seed.
+
+1. Open [Actions secrets](https://github.com/Jeremytran188/MacPocket/settings/secrets/actions) and choose **New repository secret**. Name it **SPARKLE_PRIVATE_KEY**.
+2. Copy the private value with the command below, paste it into the secret field, and save. Clear the clipboard and any clipboard history afterwards.
+
+~~~powershell
+Get-Content -Raw "$HOME/.macpocket-sparkle-key" | Set-Clipboard
+~~~
+
+3. Publish the workflow and public key.
+
+~~~powershell
+git add .github/workflows/release.yml scripts/sparkle-key.mjs SparklePublicKey.txt README.md
+git commit -m "Automate signed MacPocket releases"
+git push origin main
+~~~
+
+4. For the existing **v1.2.0** tag, open [Release MacPocket](https://github.com/Jeremytran188/MacPocket/actions/workflows/release.yml), choose **Run workflow**, leave the branch at **main**, enter **v1.2.0** and run it once. The workflow builds the tagged source with the public key from main. Only release trusted tags. Each release becomes latest.
+5. Download **MacPocket-1.2.0.zip** from [Releases](https://github.com/Jeremytran188/MacPocket/releases), extract it, and install in Applications. Users with older builds lacking the key must do this once. Select **Check for Updates...** on a Mac. Verify installation and relaunch when the next version ships.
+
+For subsequent releases, commit and push your changes first. Tag the intended commit and push the new tag:
+
+~~~powershell
+git tag v1.2.1
+git push origin v1.2.1
+~~~
+
+Use increasing vMAJOR.MINOR.PATCH tags with major 1 to 9999 and minor and patch 0 to 99. CI sets the packaged version and computes the build as major times 10000 + minor times 100 + patch (10200 for v1.2.0). The source Info.plist stays unchanged. Keep build numbers increasing if switching to manual releases. Sparkle signs the update archive. The app remains ad-hoc signed and Gatekeeper may block it on other Macs.
+
 ## Publishing updates from a Mac
 
 1. For each release after 1.1.0, increase both CFBundleVersion (integer build number) and CFBundleShortVersionString in Info.plist.

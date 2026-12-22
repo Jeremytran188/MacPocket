@@ -1,0 +1,61 @@
+name: Release MacPocket
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag (e.g. v1.2.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+concurrency: macpocket-release
+
+jobs:
+  release:
+    runs-on: macos-15
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Validate version
+        run: |
+          [[ "$TAG" =~ ^v([1-9][0-9]{0,3})\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]] || exit 1
+          echo "BUILD=$((BASH_REMATCH[1]*10000 + BASH_REMATCH[2]*100 + BASH_REMATCH[3]))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify signing key
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: node scripts/sparkle-key.mjs --verify
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          path: app
+          persist-credentials: false
+      - name: Build tagged source
+        working-directory: app
+        run: |
+          cp ../SparklePublicKey.txt .
+          plutil -replace CFBundleShortVersionString -string "${TAG#v}" Info.plist
+          plutil -replace CFBundleVersion -string "$BUILD" Info.plist
+          /bin/bash build.sh
+          mkdir dist
+          ditto -c -k --keepParent build/MacPocket.app "dist/MacPocket-${TAG#v}.zip"
+      - name: Sign update feed
+        working-directory: app
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          printf '%s\n' "$SPARKLE_PRIVATE_KEY" | build/Sparkle-*/bin/generate_appcast --ed-key-file - \
+            --download-url-prefix "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/" dist
+          grep -q 'sparkle:edSignature=' dist/appcast.xml
+          grep -Fq "/$TAG/MacPocket-${TAG#v}.zip" dist/appcast.xml
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" app/dist/*.zip app/dist/appcast.xml --verify-tag \
+            --title "MacPocket ${TAG#v}" --generate-notes --latest
