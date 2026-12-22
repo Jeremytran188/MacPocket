@@ -5,7 +5,7 @@ MacPocket is a growing collection of everyday macOS utilities that share one pla
 ## Available tools
 
 - **[Display controls](#display-controls)** let you work on an external monitor with your MacBook open and its built-in display off.
-- **[Clipboard history](#clipboard-history)** lets you find and reuse recently copied text with a keyboard shortcut.
+- **[Clipboard history](#clipboard-history)** lets you find and reuse copied text and images, including screenshots.
 
 ## Get started
 
@@ -43,18 +43,20 @@ Display switching relies on the private macOS [SkyLight API](https://github.com/
 ## Clipboard history
 
 1. In **Show Controls**, enable **Keep clipboard history**. It's off by default.
-2. Copy some text, then press **Control + Option + V** anywhere or choose **Clipboard History** from the menu bar.
-3. Click an entry or use the arrow keys and Return to put the full text back on the clipboard. Press **Command + V** to paste it. Escape dismisses the menu.
+2. Copy text or an image. For a screenshot, press **Command + Shift + Control + 3** for the full screen or **Command + Shift + Control + 4** and drag to select an area.
+3. Press **Control + Option + V** anywhere or choose **Clipboard History** from the menu bar.
+4. Select a text entry or image thumbnail with a click or the arrow keys and Return. This puts the full text or original image back on the clipboard. Press **Command + V** to paste it. Escape dismisses the menu.
 
 To change the shortcut, click the button next to **Shortcut** and press a letter or digit with Control, Option, or Command. You can combine modifiers and add Shift. Press Escape to cancel. If the shortcut is unavailable, choose another combination.
 
 ### What gets saved
 
-The app keeps the **25 most recent distinct text entries** in memory, newest first. Copying or selecting an entry moves it to the top. **Clear History**, disabling history, or quitting the app clears the list and leaves the system clipboard intact.
+The app keeps **up to 25 distinct text and image entries** in memory, newest first. Copying or selecting an entry moves it to the top. **Clear History**, disabling history, or quitting the app clears the list and leaves the system clipboard intact.
 
 - Tracking starts when history is enabled and the app is running. The app checks every 0.4 seconds, so rapid copies can be missed.
-- Only plain text is kept. The app skips whitespace-only entries and text larger than 1,000,000 UTF-8 bytes.
-- The app skips common clipboard markers for concealed, transient, and automatically generated content. **Unmarked passwords and other sensitive text can still appear in history.**
+- MacPocket prefers PNG or TIFF images over text when both are available. It keeps up to 128 MiB of image data, dropping the oldest images as needed and skipping images larger than that limit.
+- Text is saved as plain text. The app skips whitespace-only entries and text larger than 1,000,000 UTF-8 bytes.
+- The app skips common clipboard markers for concealed, transient, and automatically generated content. **Unmarked passwords and sensitive screenshots can still appear in history.**
 
 ## Updates
 
