@@ -198,7 +198,7 @@ final class ClipboardHistory: NSObject {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 96
+            kCGImageSourceThumbnailMaxPixelSize: 256
         ]
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
@@ -235,7 +235,7 @@ final class ClipboardHistory: NSObject {
                     item.toolTip = text
                 }
             case .image(_, _, let preview):
-                item.title = "Image"
+                item.setAccessibilityLabel("Image")
                 item.image = preview
             }
             item.representedObject = entry
