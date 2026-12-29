@@ -34,11 +34,12 @@ enum ScreenRecognitionTests {
         defer { board.releaseGlobally() }
         let image = sample(text: "Hello World")
         let queue = OperationQueue()
-        var scans: [ScreenRecognition?] = []
+        var suggestions: [ScreenshotSuggestion] = []
+        var visible: ScreenshotSuggestion?
 
-        func copyImage(marker: NSPasteboard.PasteboardType? = nil) {
+        func copyImage(_ data: Data? = nil, marker: NSPasteboard.PasteboardType? = nil) {
             board.clearContents()
-            precondition(board.setData(image, forType: .png))
+            precondition(board.setData(data ?? image, forType: .png))
             if let marker { precondition(board.setData(Data(), forType: marker)) }
         }
 
@@ -51,38 +52,70 @@ enum ScreenRecognitionTests {
         }
 
         copyImage()
-        var monitor: ScreenshotMonitor? = ScreenshotMonitor(board: board, queue: queue) { result in
-            scans.append(try! result.get())
+        var monitor: ScreenshotMonitor? = ScreenshotMonitor(board: board, queue: queue, onClipboardChange: {
+            visible = nil
+        }) { suggestion in
+            visible = suggestion
+            suggestions.append(suggestion)
         }
         monitor?.poll(screenshotActive: true)
         drain()
-        precondition(scans.isEmpty, "Ignore the existing clipboard when enabled")
+        precondition(suggestions.isEmpty, "Ignore the existing clipboard when enabled")
         copyImage()
         monitor?.poll(screenshotActive: false)
         drain()
-        precondition(scans.isEmpty, "Ignore an ordinary image")
+        precondition(suggestions.isEmpty, "Ignore an ordinary image")
         for marker in [NSPasteboard.restoredImage, NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")] {
             copyImage(marker: marker)
             monitor?.poll(screenshotActive: true)
             drain()
-            precondition(scans.isEmpty, "Skip restored and concealed images")
+            precondition(suggestions.isEmpty, "Skip restored and concealed images")
         }
+        let blank = sample()
+        copyImage(blank)
+        monitor?.poll(screenshotActive: true)
+        drain()
+        precondition(suggestions.isEmpty && board.data(forType: .png) == blank, "Ignore blank screenshots")
         copyImage()
         monitor?.poll(screenshotActive: true)
         board.clearContents()
         board.setString("Newer copy", forType: .string)
         drain()
-        precondition(scans.isEmpty, "Discard stale results")
+        precondition(suggestions.isEmpty, "Discard stale results")
         copyImage()
+        let change = board.changeCount
         monitor?.poll(screenshotActive: true)
         monitor?.poll(screenshotActive: true)
         drain()
-        precondition(scans == [.text("Hello World")], "Scan each new screenshot once")
+        precondition(suggestions.count == 1 && visible?.scan == .text("Hello World"), "Suggest once")
+        precondition(board.changeCount == change && board.data(forType: .png) == image, "Keep the screenshot")
+        precondition(visible?.actionTitle == "Copy Text")
+        precondition(visible?.copyIfCurrent() == true && board.string(forType: .string) == "Hello World")
+
+        let url = "https://example.com/scan?q=123"
+        let qr = sample(text: "Scan here", code: url)
+        copyImage(qr)
+        monitor?.poll(screenshotActive: true)
+        drain()
+        precondition(visible?.actionTitle == "Copy QR Content" && board.data(forType: .png) == qr)
+        precondition(visible?.copyIfCurrent() == true && board.string(forType: .string) == url)
+
+        copyImage()
+        monitor?.poll(screenshotActive: true)
+        drain()
+        board.clearContents()
+        board.setString("Newer copy", forType: .string)
+        precondition(visible?.copyIfCurrent() == false, "Reject a stale click before the next poll")
+        precondition(board.string(forType: .string) == "Newer copy")
+        monitor?.poll(screenshotActive: false)
+        precondition(visible == nil, "Dismiss the suggestion when the clipboard changes")
+
+        let count = suggestions.count
         copyImage()
         monitor?.poll(screenshotActive: true)
         monitor = nil
         drain()
-        precondition(scans.count == 1, "Discard pending results when disabled")
+        precondition(suggestions.count == count, "Discard pending results when disabled")
     }
 
     @MainActor

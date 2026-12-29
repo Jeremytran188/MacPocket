@@ -12,10 +12,31 @@ extension NSPasteboard {
     }
 }
 
+struct ScreenshotSuggestion {
+    let scan: ScreenRecognition
+    fileprivate let board: NSPasteboard
+    fileprivate let change: Int
+
+    var actionTitle: String {
+        switch scan {
+        case .text: return "Copy Text"
+        case .qr: return "Copy QR Content"
+        }
+    }
+
+    func copyIfCurrent() -> Bool {
+        // Another app can copy between the last poll and the button click.
+        guard board.changeCount == change else { return false }
+        board.clearContents()
+        return board.setString(scan.content, forType: .string)
+    }
+}
+
 // The system screenshot shortcut owns the capture. Only read newly copied images.
 final class ScreenshotMonitor {
     private let board: NSPasteboard
-    private let completion: (Result<ScreenRecognition?, Error>) -> Void
+    private let onClipboardChange: () -> Void
+    private let onSuggestion: (ScreenshotSuggestion) -> Void
     private let queue: OperationQueue
     private var lastChange: Int
     private var observation: NSKeyValueObservation?
@@ -24,10 +45,12 @@ final class ScreenshotMonitor {
     private var lastExit = -TimeInterval.infinity
 
     init(board: NSPasteboard = .general, queue: OperationQueue = OperationQueue(),
-         completion: @escaping (Result<ScreenRecognition?, Error>) -> Void) {
+         onClipboardChange: @escaping () -> Void,
+         onSuggestion: @escaping (ScreenshotSuggestion) -> Void) {
         self.board = board
         self.queue = queue
-        self.completion = completion
+        self.onClipboardChange = onClipboardChange
+        self.onSuggestion = onSuggestion
         lastChange = board.changeCount
         queue.maxConcurrentOperationCount = 1
         queue.qualityOfService = .userInitiated
@@ -65,6 +88,7 @@ final class ScreenshotMonitor {
         guard change != lastChange else { return }
         lastChange = change
         queue.cancelAllOperations()
+        onClipboardChange()
         guard let types = board.trackableTypes,
               !types.contains(NSPasteboard.restoredImage), !types.contains(.fileURL),
               !types.contains(.string), !types.contains(NSPasteboard.PasteboardType("public.url")),
@@ -74,11 +98,11 @@ final class ScreenshotMonitor {
 
         queue.addOperation { [weak self] in
             guard screenshotActive || Self.hasScreenshotTag(image) else { return }
-            let result = Result { try ScreenRecognition.read(image) }
+            guard let scan = try? ScreenRecognition.read(image) else { return }
             DispatchQueue.main.async { [weak self] in
-                // Disabling the feature releases this monitor. Never replace a newer copy.
+                // Disabling the feature releases this monitor. Ignore stale scans.
                 guard let self, self.board.changeCount == change else { return }
-                self.completion(result)
+                self.onSuggestion(ScreenshotSuggestion(scan: scan, board: self.board, change: change))
             }
         }
     }

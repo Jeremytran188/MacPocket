@@ -58,7 +58,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(automatic)
         menu.addItem(.separator())
         clipboard.start(in: menu)
-        scanner.start(in: menu)
+        scanner.start()
         menu.addItem(.separator())
         let controls = NSMenuItem(title: "Show Controls", action: #selector(showControls), keyEquivalent: "")
         controls.target = self
@@ -181,7 +181,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func makeControlsWindow() -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 430, height: 415),
+            contentRect: NSRect(x: 0, y: 0, width: 430, height: 355),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
