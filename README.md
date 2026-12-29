@@ -6,6 +6,7 @@ MacPocket is a growing collection of everyday macOS utilities that share one pla
 
 - **[Display controls](#display-controls)** let you work on an external monitor with your MacBook open and its built-in display off.
 - **[Clipboard history](#clipboard-history)** lets you find and reuse copied text and images, including screenshots.
+- **[Copy Text or QR Code](#copy-text-or-qr-code)** reads a selected part of your screen and copies the result as plain text.
 
 ## Get started
 
@@ -39,6 +40,34 @@ Reconnect the external monitor and choose **Turn On Built-in Display** or **Quit
 
 Display switching relies on the private macOS [SkyLight API](https://github.com/calvincchan/displaytoggle), so support can vary by macOS version. Test manual switching and unplugging the monitor before enabling automatic mode.
 
+## Copy Text or QR Code
+
+### Use the macOS screenshot shortcut
+
+1. In **Show Controls**, enable **Scan screenshots copied to the clipboard**. This is off by default and works with clipboard history off.
+2. Press **Control + Command + Shift + 4** and drag over text or a QR code. macOS puts the screenshot on the clipboard.
+3. Wait for the copy confirmation, then press **Command + V**. MacPocket replaces the screenshot with the recognized text or QR contents. If nothing is found, the screenshot stays on the clipboard. Copying something else cancels the pending result.
+
+MacPocket needs no Screen Recording access for this option. To change the system shortcut, go to **System Settings → Keyboard → Keyboard Shortcuts → Screenshots** and edit the shortcut for copying a selected area to the clipboard.
+
+This setting also applies to other screenshots copied to the clipboard, including full-screen captures. MacPocket checks for a recent macOS screenshot session or a screenshot tag in the image. Detection can miss untagged screenshots or pick up another image copied during capture. Turn the setting off when you want to paste screenshots as images.
+
+### Use MacPocket’s direct capture shortcut
+
+1. Press and release **Control + Option + T** or choose **Copy Text or QR Code** from the menu bar.
+2. Drag the crosshair over the text or the entire QR code. Press **Escape** to cancel.
+3. When you see the copy confirmation, press **Command + V** to paste. If nothing is recognized, the clipboard stays unchanged.
+
+Only direct capture requires MacPocket to have Screen Recording access. Allow it in **System Settings → Privacy & Security** and reopen the app if prompted.
+
+To set your own shortcut, open **Show Controls**, click **⌃⌥T** next to **Copy Text or QR Code**, then press your preferred combination. Use Control, Option, or Command with a letter, digit, symbol, or Space. You can add Shift. Press Escape to cancel. MacPocket remembers the shortcut independently of clipboard history. Click **Reset** to restore **Control + Option + T**.
+
+### How recognition works
+
+QR codes take priority over nearby text. MacPocket copies distinct QR values on separate lines and never opens links automatically. To copy a caption instead, select just the caption.
+
+Recognition runs on your Mac. The clipboard option reads images in memory. Direct capture removes its temporary file after scanning. With clipboard history enabled, the original clipboard screenshot and the extracted text can both appear in history.
+
 ## Clipboard history
 
 1. In **Show Controls**, enable **Keep clipboard history**. It's off by default.
@@ -47,7 +76,7 @@ Display switching relies on the private macOS [SkyLight API](https://github.com/
    Hover over a shortened text entry to see the original text in a tooltip.
 4. Select a text entry or image thumbnail with a click or the arrow keys and Return. This puts the full text or original image back on the clipboard. Press **Command + V** to paste it. Escape dismisses the menu.
 
-To change the shortcut, click the button next to **Shortcut** and press a letter or digit with Control, Option, or Command. You can combine modifiers and add Shift. Press Escape to cancel. If the shortcut is unavailable, choose another combination.
+To change the shortcut, click the button next to **Clipboard History** and press a letter, digit, symbol, or Space with Control, Option, or Command. You can combine modifiers and add Shift. Press Escape to cancel. If the shortcut is unavailable, choose another combination. Click **Reset** to restore **Control + Option + V**.
 
 ### What gets saved
 
@@ -84,6 +113,16 @@ The script downloads Sparkle, builds the app, and opens it. To install it, quit 
 ### Build without launching
 
 Run `/bin/bash build.sh` from the project folder. The script verifies the Sparkle checksum, builds the app, applies an ad hoc signature, and verifies `build/MacPocket.app`.
+
+### Test screen recognition
+
+On a Mac, run these commands from the project folder to check text, a QR code with a caption, a blank image, and screenshot handling. The test generates images locally and uses a private pasteboard.
+
+```bash
+mkdir -p build
+xcrun swiftc -parse-as-library -swift-version 5 Sources/ScreenRecognition.swift Sources/ScreenshotMonitor.swift Tests/ScreenRecognitionTests.swift -o build/test-recognition
+build/test-recognition
+```
 
 ## Publishing from Windows with GitHub Actions
 

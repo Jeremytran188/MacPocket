@@ -4,18 +4,11 @@ import ImageIO
 import ServiceManagement
 
 final class ClipboardHistory: NSObject {
-    private struct Shortcut: Codable {
-        let key: UInt32
-        let modifiers: UInt32
-        let label: String
-    }
-
     private let defaults = UserDefaults.standard
-    private var shortcut = Shortcut(key: UInt32(kVK_ANSI_V),
-                                    modifiers: UInt32(controlKey | optionKey), label: "⌃⌥V")
-    private var handler: EventHandlerRef?
-    private var hotKey: EventHotKeyRef?
-    private var recording: Any?
+    private lazy var shortcut = GlobalShortcut(
+        id: 1, preference: "ClipboardShortcut", title: "Clipboard History",
+        key: Int(kVK_ANSI_V), label: "⌃⌥V", help: "Click the shortcut to change it. History clears on quit."
+    ) { [weak self] in self?.show() }
     private var timer: Timer?
     private var lastChange = 0
     private enum Entry {
@@ -42,63 +35,38 @@ final class ClipboardHistory: NSObject {
                                         target: self, action: #selector(toggle))
     private lazy var login = NSButton(checkboxWithTitle: "Open at Login",
                                       target: self, action: #selector(toggleLogin))
-    private lazy var record = NSButton(title: "", target: self, action: #selector(recordShortcut))
-    private let hint = NSTextField(labelWithString: "")
-    private let openItem = NSMenuItem(title: "Clipboard History", action: #selector(show), keyEquivalent: "")
-    private lazy var shortcutRow = NSStackView(views: [NSTextField(labelWithString: "Shortcut"), record])
     lazy var controls: NSStackView = {
-        let stack = NSStackView(views: [enabled, shortcutRow, hint, login])
+        let stack = NSStackView(views: [enabled, shortcut.controls, login])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 8
-        hint.font = .systemFont(ofSize: 12)
-        hint.textColor = .secondaryLabelColor
         return stack
     }()
 
     func start(in menu: NSMenu) {
-        if let data = defaults.data(forKey: "ClipboardShortcut"),
-           let saved = try? JSONDecoder().decode(Shortcut.self, from: data) {
-            shortcut = saved
-        }
-        openItem.target = self
-        menu.addItem(openItem)
+        shortcut.add(to: menu)
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         enabled.state = defaults.bool(forKey: "ClipboardEnabled") ? .on : .off
 
-        var event = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
-                                  eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, _, context in
-            guard let context else { return OSStatus(eventNotHandledErr) }
-            Unmanaged<ClipboardHistory>.fromOpaque(context).takeUnretainedValue().show()
-            return noErr
-        }, 1, &event, Unmanaged.passUnretained(self).toOpaque(), &handler)
-        NotificationCenter.default.addObserver(self, selector: #selector(windowResigned(_:)),
-            name: NSWindow.didResignKeyNotification, object: nil)
         toggle()
     }
 
     func stop() {
-        cancelRecording()
+        shortcut.disable()
         timer?.invalidate()
         timer = nil
-        if let hotKey { UnregisterEventHotKey(hotKey) }
-        hotKey = nil
         entries.removeAll()
     }
 
     @objc private func toggle() {
         let active = enabled.state == .on
         defaults.set(active, forKey: "ClipboardEnabled")
-        openItem.isEnabled = active
-        record.isEnabled = active
-        record.title = shortcut.label
         guard active else {
             stop()
-            hint.stringValue = "Keep up to 25 copied texts and images in memory."
+            shortcut.hint.stringValue = "Keep up to 25 copied texts and images in memory."
             return
         }
-        if !bind(shortcut) { hint.stringValue = "Shortcut unavailable. Click it to choose another." }
+        shortcut.enable()
         lastChange = NSPasteboard.general.changeCount
         let poll = Timer(timeInterval: 0.4, repeats: true) { [weak self] _ in self?.capture() }
         RunLoop.main.add(poll, forMode: .common)
@@ -115,62 +83,9 @@ final class ClipboardHistory: NSObject {
                 try service.unregister()
             }
         } catch {
-            hint.stringValue = "Check Login Items in System Settings."
+            shortcut.hint.stringValue = "Check Login Items in System Settings."
         }
         login.state = service.status == .enabled ? .on : .off
-    }
-
-    private func bind(_ next: Shortcut) -> Bool {
-        var newKey: EventHotKeyRef?
-        let id = EventHotKeyID(signature: 0x434C4950, id: 1)
-        guard handler != nil,
-              RegisterEventHotKey(next.key, next.modifiers, id, GetApplicationEventTarget(),
-                                  0, &newKey) == noErr else { return false }
-        if let hotKey { UnregisterEventHotKey(hotKey) }
-        hotKey = newKey
-        shortcut = next
-        defaults.set(try? JSONEncoder().encode(next), forKey: "ClipboardShortcut")
-        record.title = next.label
-        openItem.title = "Clipboard History    " + next.label
-        hint.stringValue = "Click the shortcut to change it. History clears on quit."
-        return true
-    }
-
-    @objc private func windowResigned(_ notification: Notification) {
-        cancelRecording()
-    }
-
-    private func cancelRecording() {
-        guard let recording else { return }
-        NSEvent.removeMonitor(recording)
-        self.recording = nil
-        record.title = shortcut.label
-        hint.stringValue = "Click the shortcut to change it. History clears on quit."
-    }
-
-    @objc private func recordShortcut() {
-        if recording != nil { cancelRecording(); return }
-        record.title = "Press keys…"
-        hint.stringValue = "Use ⌃, ⌥ or ⌘ with a letter or digit. Esc cancels."
-        recording = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self else { return event }
-            if event.keyCode == kVK_Escape { self.cancelRecording(); return nil }
-            let flags = event.modifierFlags
-            guard !flags.intersection([.control, .option, .command]).isEmpty,
-                  let key = event.charactersIgnoringModifiers?.uppercased(), key.count == 1,
-                  key.allSatisfy({ $0.isLetter || $0.isNumber }) else { NSSound.beep(); return nil }
-            var mask: UInt32 = 0
-            var label = ""
-            if flags.contains(.control) { mask |= UInt32(controlKey); label += "⌃" }
-            if flags.contains(.option) { mask |= UInt32(optionKey); label += "⌥" }
-            if flags.contains(.shift) { mask |= UInt32(shiftKey); label += "⇧" }
-            if flags.contains(.command) { mask |= UInt32(cmdKey); label += "⌘" }
-            self.cancelRecording()
-            if !self.bind(Shortcut(key: UInt32(event.keyCode), modifiers: mask, label: label + key)) {
-                self.hint.stringValue = "Shortcut unavailable. Choose another."
-            }
-            return nil
-        }
     }
 
     private func capture() {
@@ -178,9 +93,7 @@ final class ClipboardHistory: NSObject {
         let change = board.changeCount
         guard change != lastChange else { return }
         lastChange = change
-        let excluded = ["org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType",
-                        "org.nspasteboard.AutoGeneratedType", "com.agilebits.onepassword"]
-        guard let types = board.types, !types.contains(where: { excluded.contains($0.rawValue) }) else { return }
+        guard let types = board.trackableTypes else { return }
         for type in [NSPasteboard.PasteboardType.png, .tiff] where types.contains(type) {
             guard let data = board.data(forType: type), data.count <= imageBudget,
                   let preview = thumbnail(data) else { continue }
@@ -217,9 +130,8 @@ final class ClipboardHistory: NSObject {
         }
     }
 
-    @objc private func show() {
+    private func show() {
         guard timer != nil else { return }
-        if recording != nil { cancelRecording(); return }
         capture()
         let menu = NSMenu()
         menu.addItem(withTitle: entries.isEmpty ? "Copy text or an image to start" : "Choose an item to copy",
@@ -255,7 +167,9 @@ final class ClipboardHistory: NSObject {
         let copied: Bool
         switch entry {
         case .text(let text): copied = board.setString(text, forType: .string)
-        case .image(let data, let type, _): copied = board.setData(data, forType: type)
+        case .image(let data, let type, _):
+            copied = board.setData(data, forType: type)
+            if copied { board.setData(Data(), forType: NSPasteboard.restoredImage) }
         }
         guard copied else { NSSound.beep(); return }
         lastChange = board.changeCount

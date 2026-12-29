@@ -33,6 +33,15 @@ fi
 mkdir -p "$sparkle"
 tar -xf "$archive" -C "$sparkle" ./Sparkle.framework ./bin ./LICENSE
 mkdir -p "$bundle/Contents/Resources"
+logo="$project_dir/d19cab43-e0c4-4cdf-87af-ec1f4abfa080.png"
+iconset="$build_dir/MacPocket.iconset"
+mkdir -p "$iconset"
+for size in 16 32 128 256 512; do
+    sips -z "$size" "$size" "$logo" --out "$iconset/icon_${size}x${size}.png" >/dev/null
+    sips -z "$((size * 2))" "$((size * 2))" "$logo" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$iconset" -o "$bundle/Contents/Resources/MacPocket.icns"
+
 cp "$sparkle/LICENSE" "$bundle/Contents/Resources/Sparkle-LICENSE.txt"
 ditto "$sparkle/Sparkle.framework" "$bundle/Contents/Frameworks/Sparkle.framework"
 cp "$project_dir/Info.plist" "$bundle/Contents/Info.plist"
@@ -61,7 +70,10 @@ xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O -target arm64-ap
     -F "$bundle/Contents/Frameworks" -framework Sparkle \
     -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
     -framework AppKit -framework CoreGraphics -framework Carbon -framework ServiceManagement \
-    "$project_dir/Sources/ClipboardHistory.swift" \
+    -framework Vision \
+    "$project_dir/Sources/GlobalShortcut.swift" "$project_dir/Sources/ClipboardHistory.swift" \
+    "$project_dir/Sources/ScreenRecognition.swift" "$project_dir/Sources/ScreenScanner.swift" \
+    "$project_dir/Sources/ScreenshotMonitor.swift" \
     "$project_dir/Sources/DisplayControl.swift" "$project_dir/Sources/main.swift" \
     -o "$bundle/Contents/MacOS/MacPocket"
 

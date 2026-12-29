@@ -11,6 +11,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private let displays = DisplayControl()
     private let clipboard = ClipboardHistory()
+    private let scanner = ScreenScanner()
     private var updater: SPUStandardUpdaterController?
     private lazy var checkUpdates = NSMenuItem(title: "Check for Updates…",
                                                action: #selector(checkForUpdates), keyEquivalent: "")
@@ -57,6 +58,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(automatic)
         menu.addItem(.separator())
         clipboard.start(in: menu)
+        scanner.start(in: menu)
         menu.addItem(.separator())
         let controls = NSMenuItem(title: "Show Controls", action: #selector(showControls), keyEquivalent: "")
         controls.target = self
@@ -73,6 +75,13 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         quit.target = self
         menu.addItem(quit)
         statusItem.menu = menu
+        if let button = statusItem.button {
+            let logo = NSApp.applicationIconImage.copy() as? NSImage
+            logo?.size = NSSize(width: 18, height: 18)
+            button.image = logo
+            button.title = logo == nil ? "◧" : ""
+            button.setAccessibilityLabel("MacPocket")
+        }
 
         refreshDisplays()
         showControls()
@@ -114,6 +123,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        scanner.stop()
         clipboard.stop()
         timer?.invalidate()
         pendingRefresh?.cancel()
@@ -171,7 +181,7 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func makeControlsWindow() -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 300),
+            contentRect: NSRect(x: 0, y: 0, width: 430, height: 415),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -186,7 +196,9 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         buttons.orientation = .horizontal
         buttons.spacing = 8
 
-        let content = NSStackView(views: [statusLabel, buttons, automaticCheckbox, clipboard.controls])
+        let content = NSStackView(views: [
+            statusLabel, buttons, automaticCheckbox, scanner.controls, clipboard.controls
+        ])
         content.orientation = .vertical
         content.alignment = .leading
         content.spacing = 12
@@ -312,12 +324,8 @@ final class MenuBarApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         automaticCheckbox.state = automatic.state
 
         let symbol = panelChange == .off ? "display" : "macbook"
-        if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "MacPocket")
-            button.title = button.image == nil ? "◧" : ""
-            button.setAccessibilityLabel("MacPocket")
-            button.toolTip = status.title
-        }
+        status.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        statusItem.button?.toolTip = status.title
     }
 }
 

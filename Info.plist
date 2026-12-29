@@ -8,6 +8,8 @@
     <string>MacPocket</string>
     <key>CFBundleExecutable</key>
     <string>MacPocket</string>
+    <key>CFBundleIconFile</key>
+    <string>MacPocket.icns</string>
     <key>CFBundleIdentifier</key>
     <string>local.turnoffscreen.macos</string>
     <key>CFBundleInfoDictionaryVersion</key>
